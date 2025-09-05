@@ -6,10 +6,26 @@
     <title>HealthGuardian - Your Emergency Healthcare Companion</title>
     <link rel="stylesheet" href="css\styles.css">
     <link rel="stylesheet" href="css\home.css">
+    <link rel="stylesheet" href="css/chart.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div id="chatbot" style="width:200px;height:200px;background:red;">
+    Test Chatbot
+</div>
+
+     <!-- Chatbot -->
+<div id="chatbot">
+    <div id="chat-header">💬 Health Chatbot</div>
+    <div id="chat-box"></div>
+    <div id="chat-input-container">
+        <input type="text" id="chat-input" placeholder="Type your message..." />
+        <button id="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+
     <!-- Navigation Bar -->
     <nav class="navbar">
     <div class="container">
@@ -136,6 +152,7 @@
             </div>
         </div>
     </section>
+    
 
     <!-- Testimonials -->
     <section class="testimonials">
@@ -232,9 +249,40 @@
         </div>
     </footer>
 
+    
+
     <script src="JS\main.js"></script>
     <script src="js\home.js"></script>
     <script src="js\auth.js"></script>
     <script src="js\login.js"></script>
+    
+    <script>
+const API_BASE = "http://127.0.0.1:5001"; // Flask backend URL
+
+async function sendMessage() {
+  const input = document.getElementById("chat-input");
+  const message = input.value.trim();
+  if (!message) return;
+
+  const chatBox = document.getElementById("chat-box");
+  chatBox.innerHTML += `<p><b>You:</b> ${message}</p>`;
+  input.value = "";
+
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await res.json();
+    chatBox.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
+  } catch (err) {
+    chatBox.innerHTML += `<p style="color:red;"><b>Error:</b> Could not reach server</p>`;
+  }
+
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
 </body>
 </html>
